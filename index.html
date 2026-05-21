@@ -1,0 +1,412 @@
+
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+#screen {
+  background: #000080;
+  width: 100%;
+  min-height: 580px;
+  font-family: 'Courier New', monospace;
+  color: #ffffff;
+  padding: 0;
+  overflow: hidden;
+  position: relative;
+}
+.title-bar {
+  background: #00aaaa;
+  color: #000000;
+  text-align: center;
+  font-size: 13px;
+  font-weight: bold;
+  padding: 2px 0;
+  letter-spacing: 1px;
+}
+.main-area { padding: 10px 16px; }
+.section-box { border: 1px solid #aaaaaa; margin-bottom: 8px; }
+.section-title {
+  background: #00aaaa;
+  color: #000000;
+  font-size: 12px;
+  font-weight: bold;
+  padding: 1px 8px;
+  letter-spacing: 1px;
+}
+.grid-wrap { padding: 6px 8px; }
+#block-grid {
+  display: grid;
+  gap: 1px;
+  grid-template-columns: repeat(80, 1fr);
+}
+.block { width: 100%; aspect-ratio: 1; font-size: 0; }
+.legend-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 4px 8px;
+  font-size: 11px;
+  color: #ffffff;
+  border-top: 1px solid #555599;
+}
+.legend-item { display: flex; align-items: center; gap: 4px; }
+.legend-swatch { width: 10px; height: 10px; display: inline-block; }
+.stats-row { display: flex; gap: 0; }
+.stat-box {
+  flex: 1;
+  border: 1px solid #aaaaaa;
+  padding: 5px 10px;
+  font-size: 11px;
+  color: #ffffff;
+}
+.stat-box + .stat-box { border-left: none; }
+.stat-label { color: #aaaaaa; font-size: 10px; letter-spacing: 1px; text-transform: uppercase; }
+.stat-val { color: #ffff55; font-size: 14px; font-weight: bold; margin-top: 2px; }
+.progress-section { border: 1px solid #aaaaaa; margin-bottom: 8px; }
+.progress-inner { padding: 6px 10px; }
+.progress-label { font-size: 11px; color: #aaaaaa; margin-bottom: 3px; letter-spacing: 1px; }
+.progress-bar-bg {
+  background: #000055;
+  height: 14px;
+  border: 1px solid #5555aa;
+  position: relative;
+}
+#progress-fill { background: #00aaff; height: 100%; width: 0%; }
+#progress-text {
+  position: absolute;
+  right: 6px;
+  top: 0;
+  line-height: 14px;
+  font-size: 11px;
+  color: #ffffff;
+}
+.action-label {
+  font-size: 11px;
+  color: #55ffff;
+  margin-top: 4px;
+  letter-spacing: 1px;
+  min-height: 14px;
+}
+.status-bar {
+  background: #00aaaa;
+  color: #000000;
+  font-size: 11px;
+  display: flex;
+  justify-content: space-between;
+  padding: 2px 12px;
+  margin-top: 6px;
+  letter-spacing: 1px;
+}
+.key-hint {
+  background: #aaaaaa;
+  color: #000000;
+  padding: 0 4px;
+  margin-right: 4px;
+  font-weight: bold;
+}
+</style>
+
+<div id="screen">
+  <div class="title-bar">Microsoft Defragmenter &nbsp;&nbsp;&nbsp; Drive C: &nbsp;&nbsp;&nbsp; MS-DOS 6.22</div>
+  <div class="main-area">
+    <div class="section-box">
+      <div class="section-title">&nbsp;Cluster Map &ndash; Drive C: (2,047 MB)&nbsp;</div>
+      <div class="grid-wrap">
+        <div id="block-grid"></div>
+      </div>
+      <div class="legend-row">
+        <div class="legend-item"><span class="legend-swatch" style="background:#ffffff"></span> Used</div>
+        <div class="legend-item"><span class="legend-swatch" style="background:#000088"></span> Unused</div>
+        <div class="legend-item"><span class="legend-swatch" style="background:#ff5555"></span> Fragmented</div>
+        <div class="legend-item"><span class="legend-swatch" style="background:#55ff55"></span> Optimized</div>
+        <div class="legend-item"><span class="legend-swatch" style="background:#ffff55"></span> Reading</div>
+        <div class="legend-item"><span class="legend-swatch" style="background:#ff55ff"></span> Writing</div>
+        <div class="legend-item"><span class="legend-swatch" style="background:#55ffff"></span> Unmovable</div>
+      </div>
+    </div>
+
+    <div class="stats-row" style="margin-bottom:8px;">
+      <div class="stat-box">
+        <div class="stat-label">Fragmentation</div>
+        <div class="stat-val" id="frag-pct">67%</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Clusters moved</div>
+        <div class="stat-val" id="clusters-moved">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Elapsed time</div>
+        <div class="stat-val" id="elapsed">0:00:00</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Drive status</div>
+        <div class="stat-val" id="drive-status" style="color:#55ff55;">Defragmenting</div>
+      </div>
+    </div>
+
+    <div class="progress-section">
+      <div class="progress-inner">
+        <div class="progress-label">DEFRAGMENTATION PROGRESS</div>
+        <div class="progress-bar-bg">
+          <div id="progress-fill"></div>
+          <span id="progress-text">0%</span>
+        </div>
+        <div class="action-label" id="action-label">Analyzing drive structure...</div>
+      </div>
+    </div>
+
+    <div class="status-bar">
+      <span><span class="key-hint">F1</span>Help &nbsp;<span class="key-hint">ESC</span>Exit &nbsp;<span class="key-hint">Enter</span>Pause</span>
+      <span id="clock-display">12:00:00 AM</span>
+    </div>
+  </div>
+</div>
+
+<script>
+const COLS = 80, ROWS = 30, TOTAL = COLS * ROWS;
+
+const C = {
+  unused:    '#000088',
+  used:      '#ffffff',
+  frag:      '#ff5555',
+  optimized: '#55ff55',
+  reading:   '#ffff55',
+  writing:   '#ff55ff',
+  unmovable: '#55ffff',
+  bad:       '#aa0000',
+};
+
+let blocks = [];
+let clustersMoved = 0;
+let progress = 0;
+let startTime = Date.now();
+let tick = 0;
+let phase = 'analyze';
+let phaseTimer = 0;
+let readHead = -1;
+let lastAction = 0;
+let actionIdx = 0;
+
+const actions = [
+  'Analyzing drive structure...',
+  'Moving cluster 4,821 to 1,204...',
+  'Moving cluster 12,039 to 2,876...',
+  'Reading FAT table...',
+  'Optimizing file: COMMAND.COM',
+  'Optimizing file: WIN.COM',
+  'Moving cluster 8,442 to 3,109...',
+  'Verifying cluster integrity...',
+  'Optimizing file: AUTOEXEC.BAT',
+  'Compacting free space...',
+  'Moving cluster 15,602 to 5,241...',
+  'Reading cluster 9,873...',
+  'Writing cluster 3,310...',
+  'Optimizing file: CONFIG.SYS',
+  'Moving cluster 6,128 to 1,577...',
+  'Defragmenting directory: C:\\WINDOWS',
+  'Optimizing file: SYSTEM.INI',
+  'Moving cluster 18,204 to 7,831...',
+  'Verifying write: cluster 8,042',
+  'Compacting file allocation table...',
+  'Moving cluster 21,099 to 10,002...',
+  'Optimizing file: HIMEM.SYS',
+  'Reading cluster 33,812...',
+  'Writing cluster 14,005...',
+  'Moving cluster 7,553 to 2,018...',
+];
+
+function initBlocks() {
+  blocks = [];
+  for (let i = 0; i < TOTAL; i++) {
+    const r = Math.random();
+    if (r < 0.08)       blocks.push('unused');
+    else if (r < 0.10)  blocks.push('unmovable');
+    else if (r < 0.13)  blocks.push('bad');
+    else if (r < 0.56)  blocks.push('frag');
+    else                blocks.push('used');
+  }
+}
+
+function buildGrid() {
+  const grid = document.getElementById('block-grid');
+  grid.innerHTML = '';
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < TOTAL; i++) {
+    const d = document.createElement('div');
+    d.className = 'block';
+    d.id = 'b' + i;
+    d.style.background = C[blocks[i]];
+    frag.appendChild(d);
+  }
+  grid.appendChild(frag);
+}
+
+function setBlock(i, type) {
+  if (i < 0 || i >= TOTAL) return;
+  blocks[i] = type;
+  const el = document.getElementById('b' + i);
+  if (el) el.style.background = C[type];
+}
+
+function updateClock() {
+  const now = new Date();
+  let h = now.getHours(), m = now.getMinutes(), s = now.getSeconds();
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  document.getElementById('clock-display').textContent =
+    `${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')} ${ampm}`;
+}
+
+function updateElapsed() {
+  const sec = Math.floor((Date.now() - startTime) / 1000);
+  const h = Math.floor(sec / 3600);
+  const m = Math.floor((sec % 3600) / 60);
+  const s = sec % 60;
+  document.getElementById('elapsed').textContent =
+    `${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+let stepInterval = null;
+let clockInterval = null;
+
+function doStep() {
+  tick++;
+
+  if (tick % 3 === 0) updateElapsed();
+
+  if (phase === 'analyze') {
+    phaseTimer++;
+    if (phaseTimer < 60) {
+      const i = Math.floor(Math.random() * TOTAL);
+      if (blocks[i] === 'frag' || blocks[i] === 'used') {
+        setBlock(i, 'reading');
+        setTimeout(() => setBlock(i, blocks[i] === 'reading' ? 'frag' : blocks[i]), 300);
+      }
+      if (tick % 18 === 0) {
+        document.getElementById('action-label').textContent = actions[actionIdx % actions.length];
+        actionIdx++;
+      }
+    } else {
+      phase = 'defrag';
+      document.getElementById('action-label').textContent = 'Moving cluster 4,821 to 1,204...';
+    }
+    return;
+  }
+
+  if (phase === 'defrag') {
+    const fragIdx = blocks.findIndex(b => b === 'frag');
+    if (fragIdx === -1) {
+      phase = 'compact';
+      phaseTimer = 0;
+      document.getElementById('drive-status').textContent = 'Compacting';
+      document.getElementById('drive-status').style.color = '#ffff55';
+      return;
+    }
+
+    if (readHead >= 0 && blocks[readHead] === 'reading') {
+      setBlock(readHead, 'frag');
+    }
+    readHead = fragIdx;
+    setBlock(readHead, 'reading');
+
+    setTimeout(() => {
+      const emptyIdx = blocks.findIndex((b, i) => b === 'unused' && i < readHead);
+      setBlock(readHead, 'unused');
+
+      if (emptyIdx !== -1) {
+        setBlock(emptyIdx, 'writing');
+        setTimeout(() => {
+          setBlock(emptyIdx, 'optimized');
+          clustersMoved++;
+          document.getElementById('clusters-moved').textContent = clustersMoved.toLocaleString();
+
+          const fragCount = blocks.filter(b => b === 'frag').length;
+          const origFrag = Math.round(TOTAL * 0.43);
+          const pct = Math.min(99, Math.round(((origFrag - fragCount) / origFrag) * 99));
+          progress = pct;
+          document.getElementById('frag-pct').textContent = Math.max(0, Math.round((fragCount / TOTAL) * 100)) + '%';
+          document.getElementById('progress-fill').style.width = pct + '%';
+          document.getElementById('progress-text').textContent = pct + '%';
+        }, 280);
+      } else {
+        setBlock(readHead, 'optimized');
+        clustersMoved++;
+        document.getElementById('clusters-moved').textContent = clustersMoved.toLocaleString();
+      }
+    }, 320);
+
+    if (tick - lastAction > 8) {
+      document.getElementById('action-label').textContent = actions[actionIdx % actions.length];
+      actionIdx++;
+      lastAction = tick;
+    }
+    return;
+  }
+
+  if (phase === 'compact') {
+    phaseTimer++;
+    const optIdx = blocks.lastIndexOf('optimized');
+    const unusedFront = blocks.findIndex(b => b === 'unused');
+    if (optIdx !== -1 && unusedFront !== -1 && unusedFront < optIdx) {
+      setBlock(unusedFront, 'writing');
+      setTimeout(() => {
+        setBlock(unusedFront, 'optimized');
+        setBlock(optIdx, 'unused');
+        progress = Math.min(99, progress + 0.3);
+        document.getElementById('progress-fill').style.width = progress.toFixed(1) + '%';
+        document.getElementById('progress-text').textContent = Math.floor(progress) + '%';
+      }, 250);
+    }
+    if (tick - lastAction > 10) {
+      document.getElementById('action-label').textContent = actions[actionIdx % actions.length];
+      actionIdx++;
+      lastAction = tick;
+    }
+    if (phaseTimer > 180 || !blocks.includes('frag')) phase = 'done';
+    return;
+  }
+
+  if (phase === 'done') {
+    progress = 100;
+    document.getElementById('progress-fill').style.width = '100%';
+    document.getElementById('progress-text').textContent = '100%';
+    document.getElementById('drive-status').textContent = 'Complete!';
+    document.getElementById('drive-status').style.color = '#55ff55';
+    document.getElementById('frag-pct').textContent = '0%';
+    document.getElementById('action-label').textContent = 'Defragmentation complete. Drive C: is fully optimized.';
+
+    if (tick % 6 === 0) {
+      const i = Math.floor(Math.random() * TOTAL);
+      if (blocks[i] === 'optimized') {
+        setBlock(i, 'reading');
+        setTimeout(() => setBlock(i, 'optimized'), 400);
+      }
+    }
+
+    if (phaseTimer++ > 400) phase = 'restart';
+    return;
+  }
+
+  if (phase === 'restart') {
+    clearInterval(stepInterval);
+    tick = 0; progress = 0; clustersMoved = 0;
+    readHead = -1; phaseTimer = 0; lastAction = 0; actionIdx = 0;
+    startTime = Date.now();
+    phase = 'analyze';
+    document.getElementById('drive-status').textContent = 'Defragmenting';
+    document.getElementById('drive-status').style.color = '#55ff55';
+    document.getElementById('action-label').textContent = 'Analyzing drive structure...';
+    document.getElementById('clusters-moved').textContent = '0';
+    document.getElementById('frag-pct').textContent = '67%';
+    document.getElementById('progress-fill').style.width = '0%';
+    document.getElementById('progress-text').textContent = '0%';
+    initBlocks();
+    buildGrid();
+    stepInterval = setInterval(doStep, 180);
+  }
+}
+
+initBlocks();
+buildGrid();
+updateClock();
+
+stepInterval = setInterval(doStep, 180);
+clockInterval = setInterval(updateClock, 1000);
+</script>
